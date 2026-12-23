@@ -6,18 +6,27 @@ Une entreprise de 15 employés IA dans Claude Code. Tu parles seulement au direc
 
 ## Installation
 
-Il faut [Claude Code](https://code.claude.com/docs) et Python 3.8 ou plus récent. Dans le dossier de ton projet :
+Il faut [Claude Code](https://code.claude.com/docs), Git et Python 3.8 ou plus récent.
 
-```bash
-git clone https://github.com/Awodey-ai/awodey-company .claude/skills/awodey-company
-claude
+**Le plus simple :** colle cette phrase dans Claude Code, il s'occupe de tout.
+
+```
+Installe ce skill dans le dossier .claude/skills/awodey-company de mon dossier utilisateur : https://github.com/Awodey-ai/awodey-company
 ```
 
-Puis, dans Claude Code :
+**Ou dans un terminal** (macOS, Linux, PowerShell) :
+
+```bash
+git clone https://github.com/Awodey-ai/awodey-company "$HOME/.claude/skills/awodey-company"
+```
+
+Ensuite, **ouvre une nouvelle session** Claude Code dans le dossier de ton projet. Dans l'app Claude : onglet Code, session locale. Tape :
 
 ```
 /awodey-company setup
 ```
+
+Si Claude répond « Unknown skill », la session était déjà ouverte avant l'installation : ouvres-en une nouvelle.
 
 ## Utilisation
 
