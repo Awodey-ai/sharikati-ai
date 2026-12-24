@@ -136,8 +136,8 @@ def render(s=None):
         for t, v in TEAMS.items())
     done = sum(1 for e in s["log"] if e["what"] == "done")
     page = f"""<!doctype html><html lang="{s['lang']}" dir="{'rtl' if ar else 'ltr'}"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width"><meta http-equiv="refresh" content="3"><title>{u[0]}</title><style>
-*{{box-sizing:border-box;margin:0}}body{{background:radial-gradient(circle at 50% 0,#2A1F78,#070B26 62%);background-color:#070B26;min-height:100vh;color:#F5F3FF;font-family:Alexandria,"Segoe UI",Tahoma,system-ui,sans-serif;padding:20px;max-width:1100px;margin:auto}}
+<meta name="viewport" content="width=device-width"><meta http-equiv="refresh" content="3"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap"><title>{u[0]}</title><style>
+*{{box-sizing:border-box;margin:0}}body{{background:radial-gradient(circle at 50% 0,#2A1F78,#070B26 62%);background-color:#070B26;min-height:100vh;color:#F5F3FF;font-family:Cairo,"Segoe UI",Tahoma,system-ui,sans-serif;padding:20px;max-width:1100px;margin:auto}}
 h1{{font-size:24px;text-align:center}}.stats{{display:flex;gap:10px;margin:14px 0}}.stats div{{flex:1;text-align:center;background:#ffffff14;border:1px solid #ffffff2e;border-radius:14px;padding:8px;font-size:12px}}.stats b{{display:block;font-size:25px;color:#C9B4FF}}
 .ceo{{display:flex;align-items:center;justify-content:center;gap:14px;background:linear-gradient(120deg,#7B4DFF,#3E1FB0);border:2px solid #C9B4FF;border-radius:18px;padding:10px;margin-bottom:12px;font-size:19px;font-weight:700}}.ceo svg{{width:52px}}
 section{{background:#0E1440cc;border:1px solid #ffffff2b;border-radius:18px;padding:10px;margin-bottom:10px}}h2{{font-size:14px;color:#B9B2E8;margin:0 6px 8px}}.row{{display:flex;gap:8px}}
