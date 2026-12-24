@@ -1,4 +1,4 @@
-# Awodey Company
+# Sharikati AI
 
 **شركة ديالك فيها 15 موظف كلهم AI، وسط Claude Code.**
 
@@ -11,19 +11,19 @@ Il faut [Claude Code](https://code.claude.com/docs), Git et Python 3.8 ou plus r
 **Le plus simple :** colle cette phrase dans Claude Code, il s'occupe de tout.
 
 ```
-Installe ce skill dans le dossier .claude/skills/awodey-company de mon dossier utilisateur : https://github.com/Awodey-ai/awodey-company
+Installe ce skill dans le dossier .claude/skills/sharikati-ai de mon dossier utilisateur : https://github.com/Awodey-ai/sharikati-ai
 ```
 
 **Ou dans un terminal** (macOS, Linux, PowerShell) :
 
 ```bash
-git clone https://github.com/Awodey-ai/awodey-company "$HOME/.claude/skills/awodey-company"
+git clone https://github.com/Awodey-ai/sharikati-ai "$HOME/.claude/skills/sharikati-ai"
 ```
 
 Ensuite, **ouvre une nouvelle session** Claude Code dans le dossier de ton projet. Dans l'app Claude : onglet Code, session locale. Tape :
 
 ```
-/awodey-company setup
+/sharikati-ai setup
 ```
 
 Si Claude répond « Unknown skill », la session était déjà ouverte avant l'installation : ouvres-en une nouvelle.
@@ -32,15 +32,15 @@ Si Claude répond « Unknown skill », la session était déjà ouverte avant l'
 
 | Commande | Ce qui se passe |
 |---|---|
-| `/awodey-company <ta mission>` | Le CEO confie la mission à 1 à 4 employés et te rend le résultat |
-| `/awodey-company brief` | Résumé : fait hier, à valider, prévu aujourd'hui |
-| `/awodey-company meeting` | Réunion de la semaine : les erreurs deviennent des leçons, relues avant chaque tâche |
-| `/awodey-company office` | Le bureau : `company/office.html`, à ouvrir dans le navigateur |
+| `/sharikati-ai <ta mission>` | Le CEO confie la mission à 1 à 4 employés et te rend le résultat |
+| `/sharikati-ai brief` | Résumé : fait hier, à valider, prévu aujourd'hui |
+| `/sharikati-ai meeting` | Réunion de la semaine : les erreurs deviennent des leçons, relues avant chaque tâche |
+| `/sharikati-ai office` | Le bureau : `company/office.html`, à ouvrir dans le navigateur |
 
 Pour le résumé automatique à 8h (macOS ou Linux, ordinateur allumé), ajoute cette ligne avec `crontab -e` :
 
 ```
-0 8 * * * cd /chemin/du/projet && claude -p "/awodey-company brief" --allowedTools "Read,Write,Bash(python3:*)"
+0 8 * * * cd /chemin/du/projet && claude -p "/sharikati-ai brief" --allowedTools "Read,Write,Bash(python3:*)"
 ```
 
 ## L'équipe
