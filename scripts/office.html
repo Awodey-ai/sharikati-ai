@@ -1,0 +1,75 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap"><title>Sharikati AI</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(circle at 50% 0,#2A1F78,#070B26 62%) #070B26;min-height:100vh;color:#F5F3FF;font-family:Cairo,"Segoe UI",Tahoma,system-ui,sans-serif;padding:20px;max-width:1100px;margin:auto}
+h1{font-size:24px;text-align:center}h2{font-size:14px;color:#B9B2E8;margin:0 6px 8px}
+#sector{text-align:center;color:#C9B4FF;font-size:13px}
+.stats{display:flex;gap:10px;margin:14px 0}.stats div{flex:1;text-align:center;background:#ffffff14;border:1px solid #ffffff2e;border-radius:14px;padding:8px;font-size:12px}.stats b{display:block;font-size:25px;color:#C9B4FF}
+.ceo{display:flex;align-items:center;justify-content:center;gap:14px;background:linear-gradient(120deg,#7B4DFF,#3E1FB0);border:2px solid #C9B4FF;border-radius:18px;padding:10px;margin-bottom:12px;font-size:19px;font-weight:700}.ceo svg{width:52px}
+section{background:#0E1440cc;border:1px solid #ffffff2b;border-radius:18px;padding:10px;margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.desk{flex:1 1 150px;min-width:0;text-align:center;background:#161D55;border:2px solid transparent;border-radius:14px;padding:8px 4px;transition:background .5s,border-color .5s,box-shadow .5s}
+.desk svg{width:44px;display:block;margin:auto}.desk b{display:block;font-size:12.5px;line-height:1.4}.desk i{font-style:normal;font-size:11px;color:#A9AED6}
+.desk p{font-size:11px;line-height:1.4;color:#5CF2FF;margin-top:2px;overflow-wrap:anywhere}
+.desk.on{border-color:#5CF2FF;background:#2A2390;box-shadow:0 0 22px #5CF2FF55}.desk.won{animation:won 1.6s}
+svg{overflow:visible}.on svg .bot,.talk svg .bot{animation:bob 1.1s ease-in-out infinite}.eye{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+.on .hand{animation:type .35s ease-in-out infinite alternate}.on .hand+.hand{animation-delay:-.18s}
+@keyframes bob{50%{transform:translateY(-3px)}}@keyframes blink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}@keyframes type{to{transform:translateY(-4px)}}
+@keyframes won{30%{transform:scale(1.07);border-color:#7CFFB2;box-shadow:0 0 34px #7CFFB2}}
+.meet{border-color:#FFC53D}.table{position:relative;height:330px}.top{position:absolute;inset:27% 24%;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 18px;background:linear-gradient(120deg,#3E1FB0,#2A2390);border:2px solid #C9B4FF;border-radius:50%;font-weight:700;font-size:15px}
+.seat{position:absolute;transform:translate(-50%,-50%);width:104px;text-align:center}.seat svg{width:46px;display:block;margin:auto}.seat b{display:block;font-size:11.5px;line-height:1.3}.seat.me b{color:#FFC53D}.seat.talk svg{filter:drop-shadow(0 0 9px #5CF2FF)}.many .seat{width:78px}.many .seat svg{width:34px}.many .seat b{font-size:10px}
+.said{background:#ffffff14;border-radius:14px;padding:8px 12px;font-size:13px}.said b{color:#5CF2FF}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}.info section{margin:0}.info p{font-size:12px;line-height:1.6;padding:4px 6px;border-top:1px solid #ffffff14;overflow-wrap:anywhere}.info p:first-of-type{border:0}.info em{font-style:normal;color:#A9AED6}.info strong{color:#5CF2FF}.info small{display:block;font-size:10.5px;color:#8F95C4;padding:4px 6px}
+@media(max-width:560px){.stats{flex-wrap:wrap}.stats div{flex:1 1 40%}.table{height:380px}.seat{width:76px}.seat svg{width:34px}.top{inset:32% 22%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<h1></h1><p id="sector"></p><div class="stats"></div><div class="ceo"></div><div id="meeting"></div><div id="rooms"></div><div class="info"></div>
+<script>
+const UI={
+fr:{title:"Mon entreprise IA",staff:"employés IA",busy:"au travail",done:"livrables",ceo:"Directeur général",level:"Niv.",room:"Salle de réunion",you:"Toi",missions:"Coût des missions",memory:"Mémoire commune",log:"Activité",plan:"Missions programmées",links:"Outils connectés",first:"du 1er coup",fresh:"tokens nouveaux",read:"relus du cache",unknown:"non mesuré",price:"prix inconnu",open:"en cours",est:"Tokens mesurés. Dollars : estimation au tarif API.",daily:"tous les jours",
+what:{start:"commence",done:"a livré",fail:"n'a pas réussi",learn:"a appris",remember:"partage",forget:"retire de la mémoire",hire:"rejoint l'équipe",archive:"archive",redo:"corrige",rate:"a reçu la note",meet:"ouvre la réunion"}},
+ar:{title:"شركتي بالذكاء الاصطناعي",staff:"موظفًا بالذكاء الاصطناعي",busy:"يعملون الآن",done:"أعمال منجزة",ceo:"المدير التنفيذي",level:"مستوى",room:"قاعة الاجتماعات",you:"أنت",missions:"تكلفة المهام",memory:"الذاكرة المشتركة",log:"النشاط",plan:"المهام المبرمجة",links:"الأدوات المتصلة",first:"من أول مرة",fresh:"رمز جديد",read:"من الذاكرة المؤقتة",unknown:"غير مقاس",price:"سعر غير معروف",open:"جارية",est:"الرموز مقاسة فعليًا. الدولار: تقدير حسب سعر API.",daily:"كل يوم",
+what:{start:"بدأ",done:"سلّم",fail:"لم ينجح في",learn:"تعلّم",remember:"شارك",forget:"حذف من الذاكرة",hire:"انضم إلى الفريق",archive:"أرشف",redo:"يصحح",rate:"حصل على تقييم",meet:"فتح الاجتماع"}}};
+const $=s=>document.querySelector(s);let D,last="";
+// Tout texte passe par textContent : le contenu des fichiers ne peut pas devenir du code.
+function el(tag,cls,...kids){const n=document.createElement(tag);if(cls)n.className=cls;n.append(...kids.filter(k=>k!=null));return n}
+function svg(code){const t=document.createElement("template");t.innerHTML=code;return t.content.firstChild}
+const robot=on=>{const[c,e]=on?["#8B63FF","#5CF2FF"]:["#5B5F8F","#A9AED6"];return svg(`<svg viewBox="0 0 64 60"><g class="bot"><path d="M32 4v9" stroke="${c}" stroke-width="4"/><circle cx="32" cy="5" r="4" fill="${e}"/><rect x="8" y="13" width="48" height="36" rx="14" fill="${c}"/><rect x="14" y="20" width="36" height="22" rx="9" fill="#0A0E2C"/><rect class="eye" x="21" y="26" width="6" height="9" rx="3" fill="${e}"/><rect class="eye" x="37" y="26" width="6" height="9" rx="3" fill="${e}"/></g><circle class="hand" cx="20" cy="53" r="3.5" fill="${e}"/><circle class="hand" cx="44" cy="53" r="3.5" fill="${e}"/><path d="M4 57h56" stroke="${c}" stroke-width="4" stroke-linecap="round"/></svg>`)};
+const face=()=>svg('<svg viewBox="0 0 64 60"><circle cx="32" cy="29" r="28" fill="#FFC53D"/><circle cx="32" cy="22" r="10" fill="#3B2400"/><path d="M13 50c2-12 10-17 19-17s17 5 19 17z" fill="#3B2400"/></svg>');
+const num=n=>n.toLocaleString("fr-FR");
+function clock(){document.querySelectorAll("[data-since]").forEach(n=>{const s=Math.max(0,Math.floor((Date.now()-new Date(n.dataset.since))/1000));n.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")})}
+function desk(p,u,before){
+  const was=before&&before.staff.find(x=>x.id===p.id),wasDone=was&&was.stats?was.stats.done:0,won=before&&p.stats&&p.stats.done>wasDone;
+  const d=el("div","desk"+(p.task?" on":"")+(won?" won":""),robot(p.task),el("b","",p.name),el("i","",u.level+" "+p.level+(p.stats&&p.stats.first!=null?" · "+p.stats.first+"% "+u.first:"")));
+  if(p.task){const t=el("i");t.dataset.since=p.since;d.append(el("p","",p.task),t)}
+  return d}
+function room(m,u){
+  if(!m)return"";
+  const name=i=>i==="you"?u.you:(D.staff.find(p=>p.id===i)||{name:i}).name,who=["ceo",...m.who];who.splice((who.length+1)>>1,0,"you");
+  const seats=who.map((i,n)=>{const a=2*Math.PI*n/who.length-Math.PI/2,s=el("div","seat"+(i==="you"?" me":i===m.speaker?" talk":""),i==="you"?face():robot(true),el("b","",name(i)));s.style.left=50+39*Math.cos(a)+"%";s.style.top=50+36*Math.sin(a)+"%";return s});
+  return el("section","meet"+(who.length>9?" many":""),el("h2","",u.room),el("div","table",el("div","top",m.topic),...seats),m.speaker?el("p","said",el("b","",name(m.speaker))," "+m.said):null)}
+function cost(m,u){
+  const c=m.usage,p=el("p","",el("b","",m.title),m.open?el("em","","  ("+u.open+")"):null,document.createElement("br"));
+  if(!c)p.append(el("em","",u.unknown));else p.append(el("strong","",num(c.fresh)+" "+u.fresh)," + "+num(c.read)+" "+u.read+" · "+(c.usd==null?u.price:"≈ "+c.usd.toFixed(2)+" $"));
+  return p}
+function box(title,rows,foot){return rows.length?el("section","",el("h2","",title),...rows,foot?el("small","",foot):null):null}
+function show(data){
+  const sig=JSON.stringify(data);if(sig===last)return;last=sig;
+  const before=D,u=UI[data.lang];D=data;
+  document.documentElement.lang=data.lang;document.documentElement.dir=data.lang==="ar"?"rtl":"ltr";document.title=u.title;
+  $("h1").textContent=u.title;$("#sector").textContent=data.sector;
+  $(".stats").replaceChildren(...[[data.staff.length,u.staff],[data.staff.filter(p=>p.task).length,u.busy],[data.done,u.done]].map(([n,t])=>el("div","",el("b","",String(n)),t)));
+  $(".ceo").replaceChildren(robot(true),el("span","",u.ceo));$("#meeting").replaceChildren(room(data.meeting,u));
+  $("#rooms").replaceChildren(...data.teams.map(t=>el("section","",el("h2","",t.name),el("div","row",...data.staff.filter(p=>p.team===t.id).map(p=>desk(p,u,before))))));
+  $(".info").replaceChildren(...[
+    box(u.missions,data.missions.map(m=>cost(m,u)),u.est),
+    box(u.log,data.log.map(e=>el("p","",el("em","",e.at.slice(11,16)+"  "),el("b","",e.who)," "+(u.what[e.what]||e.what)+" : "+e.text))),
+    box(u.memory,data.memory.map(x=>el("p","",x))),
+    box(u.plan,Object.entries(data.schedules).map(([n,v])=>el("p","",el("b","",n)," "+(v.days==="daily"?u.daily:v.days)+" "+v.at+" : "+v.do))),
+    box(u.links,data.integrations.map(x=>el("p","",x)))].filter(Boolean));
+  clock()}
+/*DATA*/
+setInterval(clock,1000);
+setInterval(()=>{const s=document.createElement("script");s.src="data.js?"+Date.now();s.onload=s.onerror=()=>s.remove();document.head.append(s)},2000);
+</script></html>
