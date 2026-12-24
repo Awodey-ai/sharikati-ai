@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Registre et bureau de l'entreprise IA. Python 3.8+, sans dépendance."""
-import html, json, sys
+import html, json, math, sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -96,6 +96,30 @@ def robot(on):
             f'<path d="M4 56h56" stroke="{c}" stroke-width="5" stroke-linecap="round"/></svg>')
 
 
+def meeting_room(s, r):
+    """Salle de réunion : la personne, le CEO et les employés réellement convoqués (commande meet)."""
+    m = s.get("meeting")
+    if not m:
+        return ""
+    ar = s["lang"] == "ar"
+    title, you = ("قاعة الاجتماعات", "أنت") if ar else ("Salle de réunion", "Toi")
+    face = ('<svg viewBox="0 0 64 60"><circle cx="32" cy="29" r="28" fill="#FFC53D"/><circle cx="32" cy="22" r="10" fill="#3B2400"/>'
+            '<path d="M13 50c2-12 10-17 19-17s17 5 19 17z" fill="#3B2400"/></svg>')
+    who, seats = ["ceo"] + m["who"], ""
+    who.insert((len(who) + 1) // 2, "you")
+    for n, i in enumerate(who):
+        a = 2 * math.pi * n / len(who) - math.pi / 2
+        name = you if i == "you" else r[i]["ar" if ar else "fr"]
+        cls = "seat me" if i == "you" else "seat talk" if i == m["speaker"] else "seat"
+        seats += (f'<div class="{cls}" style="left:{50 + 39 * math.cos(a):.1f}%;top:{50 + 36 * math.sin(a):.1f}%;animation-delay:-{n * .37:.2f}s">'
+                  f'{face if i == "you" else robot(True)}<b>{html.escape(name)}</b></div>')
+    said = f'<p class="said"><b>{html.escape(r[m["speaker"]]["ar" if ar else "fr"])}</b> {html.escape(m["said"])}</p>' if m["speaker"] else ""
+    return f"""<style>.meet{{border-color:#FFC53D}}.table{{position:relative;height:330px}}.top{{position:absolute;left:24%;top:27%;width:52%;height:46%;border-radius:50%;background:radial-gradient(circle at 50% 25%,#5A3FD0,#24176E);border:3px solid #ffffff66;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:15px;padding:0 9%}}
+.seat{{position:absolute;width:92px;margin:-34px -46px;text-align:center;animation:nod 2.2s ease-in-out infinite}}.seat svg{{width:46px;display:block;margin:auto}}.seat b{{font-size:11.5px;line-height:1.3;display:block}}.me svg{{width:54px}}.me b{{color:#FFC53D;font-size:14px}}.talk svg{{filter:drop-shadow(0 0 9px #5CF2FF)}}.talk b{{color:#5CF2FF}}
+.said{{background:#5CF2FF1c;border:1px solid #5CF2FF;border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.6}}.said b{{color:#5CF2FF}}.many .seat b{{display:none}}.many .me b,.many .talk b{{display:block}}@keyframes nod{{50%{{transform:translateY(-5px)}}}}</style>
+<section class="meet{" many" if len(who) > 9 else ""}"><h2>{title}</h2><div class="table"><div class="top">{html.escape(m["topic"])}</div>{seats}</div>{said}</section>"""
+
+
 def render(s=None):
     s = s or load()
     r, ar = roster(), s["lang"] == "ar"
@@ -120,7 +144,7 @@ section{{background:#0E1440cc;border:1px solid #ffffff2b;border-radius:18px;padd
 .desk{{flex:1 1 0;min-width:0;text-align:center;background:#161D55;border:2px solid transparent;border-radius:14px;padding:8px 4px}}.desk svg{{width:44px;display:block;margin:auto}}.desk b{{display:block;font-size:12.5px;line-height:1.4}}.desk i{{font-style:normal;font-size:11px;color:#A9AED6}}
 .desk.on{{border-color:#5CF2FF;background:#2A2390;box-shadow:0 0 22px #5CF2FF55}}.desk p{{font-size:11px;line-height:1.4;color:#5CF2FF;margin-top:2px}}</style>
 <h1>{u[0]}</h1><div class="stats"><div><b>{len(r)}</b>{u[1]}</div><div><b>{len(s['active'])}</b>{u[2]}</div><div><b>{done}</b>{u[3]}</div></div>
-<div class="ceo">{robot(True)}<span>{u[4]}</span></div>{rooms}</html>"""
+<div class="ceo">{robot(True)}<span>{u[4]}</span></div>{meeting_room(s, r)}{rooms}</html>"""
     (CO / "office.html").write_text(page, encoding="utf-8")
 
 
@@ -135,7 +159,7 @@ def report(days=1):
 
 def main(a):
     if not a:
-        sys.exit("Commandes : init | lang ar|fr | start ID TÂCHE | done ID FICHIER | fail ID RAISON | learn ID LEÇON | report [JOURS] | render")
+        sys.exit("Commandes : init | lang ar|fr | start ID TÂCHE | done ID FICHIER | fail ID RAISON | learn ID LEÇON | meet ID,ID SUJET | meet end | report [JOURS] | render")
     cmd, rest = a[0], a[1:]
     if cmd == "init":
         return init()
@@ -150,6 +174,20 @@ def main(a):
             sys.exit("Langue : ar ou fr")
         s["lang"] = rest[0]
         return save(s)
+    if cmd == "meet":
+        if rest == ["end"]:
+            s["meeting"] = None
+            return save(s)
+        if len(rest) < 2:
+            sys.exit("Réunion : meet ID,ID SUJET, ou meet end")
+        team = [i for i in roster() if i != "ceo"]
+        who = team if rest[0] == "all" else [i for i in rest[0].split(",") if i in team]
+        if not who:
+            sys.exit(f"Aucun employé reconnu. Choix : all, {', '.join(team)}")
+        s["meeting"] = {"who": who, "topic": " ".join(rest[1:]), "speaker": "", "said": ""}
+        log(s, "ceo", "meet", s["meeting"]["topic"])
+        save(s)
+        return print(f"Réunion ouverte : toi, le CEO et {len(who)} employé(s).")
     if cmd not in ("start", "done", "fail", "learn") or len(rest) < 2:
         sys.exit("Commande incomplète ou inconnue.")
     who, text = rest[0], " ".join(rest[1:])
@@ -162,6 +200,8 @@ def main(a):
     elif cmd == "learn":
         with (CO / "lessons" / f"{who}.md").open("a", encoding="utf-8") as f:
             f.write(f"- {datetime.now():%Y-%m-%d} : {text}\n")
+        if s.get("meeting") and who in s["meeting"]["who"]:
+            s["meeting"].update(speaker=who, said=text)
     else:
         s["active"].pop(who, None)
     log(s, who, cmd, text)
